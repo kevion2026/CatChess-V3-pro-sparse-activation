@@ -118,6 +118,7 @@ CatChess V3-pro 使用标准 UCI 协议。支持 UCI 的象棋界面可按如下
 | 文件 | 说明 |
 |---|---|
 | `CatChess-V3-pro.exe` | Windows x64 引擎（默认 8 线程，权重内嵌） |
+| `CatChess-V3-pro-windows-x64.zip` | Windows 发布包（含 exe、权重、README、许可证） |
 | `v3pro_weights.bin` | 128 叶专家权重二进制 |
 | `v3pro_weights.json` | 架构、训练与验证报告 |
 | `BENCHMARKS.md` | 详细训练/评测记录与构建命令 |
