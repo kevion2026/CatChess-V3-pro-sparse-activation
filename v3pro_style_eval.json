@@ -1,0 +1,79 @@
+{
+  "valRows": 71990,
+  "models": {
+    "v3plus64": {
+      "all": {
+        "n": 71990,
+        "maeCp": 94.0255,
+        "biasCp": -20.1778
+      },
+      "doubleRookAttack": {
+        "n": 5457,
+        "maeCp": 191.6526,
+        "biasCp": -59.8075
+      },
+      "otherAttack": {
+        "n": 56577,
+        "maeCp": 92.7157,
+        "biasCp": -18.805
+      },
+      "otherAttackCategory": {
+        "n": 14890,
+        "maeCp": 110.4053,
+        "biasCp": -29.1785
+      },
+      "endgame": {
+        "n": 15404,
+        "maeCp": 80.0494,
+        "biasCp": -13.9025
+      },
+      "balanced": {
+        "n": 15753,
+        "maeCp": 84.7034,
+        "biasCp": -12.7828
+      },
+      "doubleRookCategory": {
+        "n": 5457,
+        "maeCp": 191.6526,
+        "biasCp": -59.8075
+      }
+    },
+    "v3pro128": {
+      "all": {
+        "n": 71990,
+        "maeCp": 93.3533,
+        "biasCp": -19.2636
+      },
+      "doubleRookAttack": {
+        "n": 5457,
+        "maeCp": 190.2535,
+        "biasCp": -57.2523
+      },
+      "otherAttack": {
+        "n": 56577,
+        "maeCp": 92.2588,
+        "biasCp": -18.0156
+      },
+      "otherAttackCategory": {
+        "n": 14890,
+        "maeCp": 109.6485,
+        "biasCp": -28.9648
+      },
+      "endgame": {
+        "n": 15404,
+        "maeCp": 78.7214,
+        "biasCp": -13.0892
+      },
+      "balanced": {
+        "n": 15753,
+        "maeCp": 84.3458,
+        "biasCp": -11.2601
+      },
+      "doubleRookCategory": {
+        "n": 5457,
+        "maeCp": 190.2535,
+        "biasCp": -57.2523
+      }
+    }
+  }
+}

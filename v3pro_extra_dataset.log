@@ -1,0 +1,12 @@
+{"baseRows": 3124948, "uniquePool": 781237}
+{"category": 0, "pool": 58969, "picked": 16000}
+{"category": 1, "pool": 168769, "picked": 16000}
+{"category": 2, "pool": 165615, "picked": 16000}
+{"category": 3, "pool": 168326, "picked": 16000}
+{"picked": 64000, "poolSizes": [58969, 168769, 165615, 168326], "cats": {"double_rook": 16000, "endgame": 16000, "other_attack": 16000, "balanced": 16000}}
+{"labeled": 16000, "of": 64000, "sec": 341.8}
+{"labeled": 32000, "of": 64000, "sec": 343.2}
+{"labeled": 48000, "of": 64000, "sec": 343.2}
+{"labeled": 64000, "of": 64000, "sec": 343.6}
+exported 256000 rows, 940 bytes each (208 geometry lanes) in 1.76426 seconds
+{"positions": 64000, "augmentedRows": 256000, "nodes": 12000, "teacher": "Pikafish-Windows-x86-64-universal.exe", "poolSizes": [58969, 168769, 165615, 168326], "byCategory": {"double_rook": 16000, "endgame": 16000, "other_attack": 16000, "balanced": 16000}, "cpMean": 190.17210388183594, "cpAbsMean": 450.22344970703125, "cpMin": -2400.0, "cpMax": 2400.0, "doubleRookMotif": 16000, "otherAttackMotif": 37795, "sourceBytes": 24576000, "teacherBytes": 240640000, "compactBytes": 191488000, "elapsedSeconds": 347.6}
