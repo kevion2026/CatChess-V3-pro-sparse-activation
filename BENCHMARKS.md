@@ -84,6 +84,33 @@ python "$root\catchess-go\scripts\export_v3plus_header.py" `
   -ExtraDefine "CATCHESS_V6,CATCHESS_V6_COMPACT,CATCHESS_V3_PLUS,V62_PRO_WORKERS,PRO_MAX_WORKERS=8,V3PRO_ENGINE,FLASH2_TT_BITS=24"
 ```
 
+## 2026-12-26 对手意图预判增强（当前发布版）
+
+权重不变（仍是 32 叶 `sparse_tree_v3pro32x460`，SHA256 `2FC08B33…F7776FABE0`），仅升级根节点对手回应预判树（`v9_predict.h`）：
+
+1. 对手回应分析新增“强制将军 / 我方应手数”和“静着叉子（同时攻击两个及以上大子）”识别，对应风险计入根着法 penalty；普通吃子与已证实可回收的战术舍子仍保留在前列。
+2. 根着法按 penalty 稳定排序：安全着在前；被将军（应手 ≤2）、被叉子、子力损失或战术舍子候选强制完整深度搜索，避免被 LMR/缩减跳过。
+3. 只删除“存在安全替代且已证实会被对手一步将杀/困毙”的着法，不删除普通着法与合法弃子。
+
+验证（对局均为缩短时限的小样本，非正式 100 局）：
+
+| 项目 | 旧发布版（50e0f77） | 本版 |
+|---|---:|---:|
+| `perft 3` | 79666 | 79666 |
+| 一步杀命中（25 题，400ms） | 25/25 | 25/25 |
+| 皮卡鱼失误局面回避（61 题，1.2s） | 54/61 | 52/61（同噪声区间） |
+| 8 线程 1s 节点速度 | 约 79–92 万 nps | 约 77–92 万 nps |
+| 运行峰值内存 | 约 311 MB | 约 311 MB |
+| JJ 助手 `-enginetest` 5s 搜索 | depth 17 | depth 17，score 97，4,833,038 nodes，966k nps，bestmove b2e2 |
+
+- 同条件短对局（15s + 0.3s，2 开局分先共 4 局，`v3pro_intent_vs_prev_15s_2pairs.json`）：本版 1 胜 3 和 0 负（得分率 62.5%）。
+- 本版可执行文件 SHA256：`B8A397D0D85C265FC51E65138E24798156D48C86CECBE5AE54E35EAB6195578B`。
+
+### 同期已实现但未上架的实验（留档）
+
+- `train_v3pro.py` 新增：稀有叶从同 parent16 池借样（`--min-train-rows 20000 --borrow-weight 0.35`）、开局/残局专项损失加权（`--opening-weight 1.25 --endgame-weight 1.35`）、导出前训练门禁（空叶/样本不足/验证缺失直接拒绝导出）与开局/残局验证 MAE 报告。微调权重 `weights/v3pro32x460_safe.bin`（验证 MAE 69.71、开局 29.70、残局 24.00；叶 27/30 有效训练行 2,024→20,352、2,420→20,392）已通过门禁，但 4 局短对局 2 和 2 负（得分率 25%），不足以证明棋力提升，因此未作为默认发布。
+- `V7_DYNAMIC_EVAL` 安全优先动态校正：1.2s 战术回避 48–52/61，与旧版无显著差异，保持默认关闭。
+
 ## 历史版本（已淘汰）
 
 旧 128 叶版本（main36+geo20，64 叶 × 均势/倾斜二分，64 MB TT）存在严重叶专家数据空洞，长时限对比 ElephantEye 前 5 对仅 50%（V2-pro 同前 5 对 85%），因此已由当前 32 叶 main280+geo180 修复版替换。旧版验证与 48 局 100ms 记录保留在 `v3pro_style_eval.json`、`v3pro_vs_v2pro8t_*.json` 中仅作历史存档。
