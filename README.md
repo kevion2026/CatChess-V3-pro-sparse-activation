@@ -1,9 +1,9 @@
 # CatChess V3-pro
 
-CatChess V3-pro 是一个面向中国象棋（Xiangqi）的 **128 叶超稀疏激活树价值网络** UCI 引擎。默认启用 **8 线程**、共享置换表与根节点对手回应预判树，权重内嵌，Windows x64 解压即用。
+CatChess V3-pro 是一个面向中国象棋（Xiangqi）的 **32 叶超稀疏激活树价值网络** UCI 引擎。默认启用 **8 线程**、256 MB 共享置换表与根节点对手回应预判树，权重内嵌，Windows x64 解压即用。
 
-- 总参数：**2,578,496**
-- 单次激活头参数：**17,356**（每次评估只激活 128 个叶专家中的 1 个）
+- 总参数：**4,643,648**
+- 单次激活头参数：**133,960**（每次评估只激活 32 个叶专家中的 1 个，激活率 3.125%）
 - 默认线程：**8**
 - UCI 名称：`CatChess-V3-pro`
 - 平台：Windows x64
@@ -12,10 +12,10 @@ CatChess V3-pro 是一个面向中国象棋（Xiangqi）的 **128 叶超稀疏�
 
 ## 特性
 
-- **128 叶超稀疏价值树**：32 个材料叶 × 红/黑行棋方 × 均势/倾斜子力状态；单次只激活 1 个叶专家，总参数高但活跃参数极低。
+- **32 叶超稀疏价值树**：8 个棋子数桶 × 4 个材料子叶；每次只激活 1 个叶专家，单叶 `main 280 + geo 180` 隐藏层，兼顾活跃容量与稀疏性。
 - **位置门控长跳残差（LJSA）**：每个叶专家带 gate + skip 直连路径，增强长距离规划与局面转换的价值判断。
 - **根节点对手回应预判树**：在根节点检查候选着法是否会被对手一步将杀/困毙，仅在存在安全替代时过滤明显送杀着法；不删除战术舍子候选。
-- **默认 8 线程 Lazy SMP**：8 个 worker 共享 64 MB 置换表，按 worker 使用不同搜索缩减与根排序策略。
+- **默认 8 线程 Lazy SMP**：8 个 worker 共享 256 MB 置换表，按 worker 使用不同搜索缩减与根排序策略。
 - **权重内嵌**：无需额外下载 NNUE 文件。
 - **风格平衡训练**：加入双车错式、残局、其他进攻、均衡局面四类平衡数据，降低对单一“双车错”攻王套路的过度强化。
 
@@ -49,9 +49,11 @@ id author GeoLite / CatChess
 info string shared geometric search, 8 threads
 uciok
 readyok
-info depth 14 score 59 nodes 1492624 time 801 nps 1863450
-bestmove b2e2
+info depth 14 score 16 nodes 725813 time 1000 nps 725813
+bestmove h0g2
 ```
+
+（4 线程、1000ms/步实测；默认 8 线程在 5 秒开局搜索中达到 depth 17，约 94 万 nps。）
 
 ### 支持的 UCI 命令
 
@@ -93,37 +95,37 @@ CatChess V3-pro 使用标准 UCI 协议。支持 UCI 的象棋界面可按如下
 
 | 项目 | 数值 |
 |---|---:|
-| 叶专家 | 128（32 材料叶 × 红/黑行棋方 × 均势/倾斜） |
-| 单叶隐藏层 | main 36 + geo 20（56） |
+| 叶专家 | 32（8 棋子数桶 × 4 材料子叶） |
+| 单叶隐藏层 | main 280 + geo 180（460） |
 | 长跳残差 LJSA | 每叶 +738 参数 |
 | 共享表示参数 | 356,928 |
-| 总参数 | 2,578,496 |
-| 单次激活头参数 | 17,356 |
-| 总参数 / 活跃头参数 | 148.57× |
-| 共享置换表 | 64 MB |
+| 总参数 | 4,643,648 |
+| 单次激活头参数 | 133,960 |
+| 总参数 / 活跃头参数 | 34.66× |
+| 共享置换表 | 256 MB |
 | 默认线程 | 8 |
-| 权重文件 | `v3pro_weights.bin`（4,675,604 B） |
-| 可执行文件 | `CatChess-V3-pro.exe`（14,308,352 B） |
+| 权重文件 | `v3pro_weights.bin`（8,709,140 B） |
+| 可执行文件 | `CatChess-V3-pro.exe`（21,345,792 B） |
 
 ## 评测摘要
 
-- 基础验证集（71,990 行，混合目标 MAE）：**93.36 cp**（CatChess V3-flash 同口径 94.02 cp）
-- 对 CatChess V2-pro 8 线程，100ms/步、8T 对 8T，合并 48 局：**21 胜 21 和 6 负，得分率 65.62%**（配对 Bootstrap 95% CI 56.25%–75.00%）
-- 同一批 48 局中，典型“双车都在、最后由车将杀”仅占 2/20 个将杀局；非车将杀占 8/20
+- v112 验证集（71,990 行，与 V2-pro 相同的标签混合口径）：**69.77 cp**（V2-pro 70.52 cp，旧 V6.2 稠密头 73.13 cp）。
+- 旋风基准口径快速验证（ElephantEye 3.31 / 象棋巫师 5.44，4 线程绑定 4 个物理核、60 秒 + 0.6 秒/步、高优开局分先）：前 2 对 4 局 **4 胜 0 和 0 负，得分率 100%**（小样本，正式 100 局未跑）。
+- `perft 3 = 79666`；默认 8 线程 5 秒开局搜索 depth 17，score 37，nps 约 94 万。
 
-完整数据与历史记录见 [BENCHMARKS.md](BENCHMARKS.md)、`v3pro_style_eval.json` 和 `v3pro_vs_v2pro8t_combined48g.json`。
+完整记录与构建说明见 [BENCHMARKS.md](BENCHMARKS.md)、`v3pro_weights.json` 与 `v3pro_fix32_vs_eleeye_60s_2pairs.json`。
 
 ## 仓库文件
 
 | 文件 | 说明 |
 |---|---|
-| `CatChess-V3-pro.exe` | Windows x64 引擎（默认 8 线程，权重内嵌） |
+| `CatChess-V3-pro.exe` | Windows x64 引擎（默认 8 线程，权重内嵌，256 MB TT） |
 | `CatChess-V3-pro-windows-x64.zip` | Windows 发布包（含 exe、权重、README、许可证） |
-| `v3pro_weights.bin` | 128 叶专家权重二进制 |
+| `v3pro_weights.bin` | 32 叶专家权重二进制 |
 | `v3pro_weights.json` | 架构、训练与验证报告 |
-| `BENCHMARKS.md` | 详细训练/评测记录与构建命令 |
-| `v3pro_style_eval.json` | 验证集与风格 motif 对比 |
-| `v3pro_vs_v2pro8t_*.json` | 对 V2-pro 8T 的验证对局记录 |
+| `BENCHMARKS.md` | 训练/验证记录与构建命令 |
+| `v3pro_fix32_vs_eleeye_60s_2pairs.json` | 修复版 2 对 4 局快速验证记录 |
+| `v3pro_style_eval.json`、`v3pro_vs_v2pro8t_*.json` | 历史 128 叶版本的评测存档（已淘汰） |
 | `LICENSE.md` | 权重与二进制许可说明 |
 | `PIKAFISH-NNUE-LICENSE.md` | Pikafish 权重条款原文 |
 | `GPL-3.0.txt` | 引擎代码 GPL-3.0 许可证全文 |
@@ -147,4 +149,4 @@ CatChess V3-pro 使用标准 UCI 协议。支持 UCI 的象棋界面可按如下
 - [Chinese Chess Practical Dataset (CCPD)](https://github.com/Yvonne761/Chinese-Chess-Practical-Dataset)：公开棋谱数据（CC BY 4.0）
 - CatChess / GeoLite 引擎与数据管线的前序工作
 
-完整署名与训练数据说明见 [LICENSE.md](LICENSE.md) 与 [CCPD-ATTRIBUTION.txt](CCPD-ATTRIBUTION.txt)。
+完整署名与训练数据说明见 [LICENSE.md](LICENSE.md) 与 `CCPD-ATTRIBUTION.txt`。
